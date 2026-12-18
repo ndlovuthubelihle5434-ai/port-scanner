@@ -14,18 +14,17 @@ A multithreaded TCP port scanner written in Python, with banner grabbing and JSO
 
 ## Install
 ```bash
-git clone https://github.com/<ndlovuthubelihle5434-ai>/port-scanner.git
+git clone https://github.com/ndlovuthubelihle5434-ai/port-scanner.git
 cd port-scanner
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## Usage
-```bash
 cd src
-python -m portscanner python -m portscanner 127.0.0.1 -p 8000 -b -p 1-1024 -b -o results.json
-python -m portscanner 127.0.0.1            # common ports only
-```
+python -m portscanner 127.0.0.1                         # common ports only
+python -m portscanner 127.0.0.1 -p 1-1024 -o results.json
+python -m portscanner 127.0.0.1 -p 8000 -b              # start 'python -m http.server 8000' first
 
 ## Run tests
 ```bash
