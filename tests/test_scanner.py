@@ -3,7 +3,7 @@ import threading
 
 import pytest
 
-from portscanner.scanner import parse_ports, scan_port
+from portscanner.scanner import get_service_name, parse_ports, scan_port
 
 
 def test_parse_single_and_range():
@@ -31,3 +31,11 @@ def test_detects_open_and_closed_port():
 
     server.close()
     assert scan_port("127.0.0.1", port, timeout=0.3) is None
+    
+    
+def test_extra_service_name():
+    assert get_service_name(8000) == "http-alt"
+
+
+def test_standard_service_name():
+    assert get_service_name(22) == "ssh"

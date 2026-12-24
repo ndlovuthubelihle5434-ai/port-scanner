@@ -8,6 +8,17 @@ COMMON_PORTS = [21, 22, 23, 25, 53, 80, 110, 143, 443, 445,
                 993, 995, 3306, 3389, 5432, 8080]
 
 
+EXTRA_SERVICES = {
+    3000: "dev-server",
+    5000: "dev-server",
+    6379: "redis",
+    8000: "http-alt",
+    8008: "http-alt",
+    8080: "http-proxy",
+    8443: "https-alt",
+    9200: "elasticsearch",
+    27017: "mongodb",
+}
 @dataclass
 class ScanResult:
     host: str
@@ -35,6 +46,15 @@ def parse_ports(spec: str) -> list[int]:
         raise ValueError("Ports must be between 1 and 65535")
     return sorted(ports)
 
+def get_service_name(port: int) -> Optional[str]:
+    """Return a service name for a port, or None if unknown."""
+    if port in EXTRA_SERVICES:
+        return EXTRA_SERVICES[port]
+    try:
+        return socket.getservbyport(port, "tcp")
+    except OSError:
+        return None
+
 
 def grab_banner(sock: socket.socket, port: int) -> Optional[str]:
     """Try to read a service banner from an already-connected socket."""
@@ -58,10 +78,7 @@ def scan_port(host: str, port: int, timeout: float = 1.0,
             sock.settimeout(timeout)
             if sock.connect_ex((host, port)) != 0:
                 return None
-            try:
-                service = socket.getservbyport(port, "tcp")
-            except OSError:
-                service = None
+            service = get_service_name(port)
             banner = grab_banner(sock, port) if grab else None
             return ScanResult(host, port, "open", service, banner)
     except OSError:
